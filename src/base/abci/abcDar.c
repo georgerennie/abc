@@ -1844,7 +1844,7 @@ Abc_Ntk_t * Abc_NtkConstructFromCnf( Abc_Ntk_t * pNtk, Cnf_Man_t * p, Vec_Ptr_t 
   SeeAlso     []
 
 ***********************************************************************/
-Abc_Ntk_t * Abc_NtkDarToCnf( Abc_Ntk_t * pNtk, char * pFileName, int fFastAlgo, int fChangePol, int fVerbose )
+Abc_Ntk_t * Abc_NtkDarToCnf( Abc_Ntk_t * pNtk, char * pFileName, int fFastAlgo, int fSimpleAlgo, int fChangePol, int fVerbose )
 {
 //    Vec_Ptr_t * vMapped = NULL;
     Aig_Man_t * pMan;
@@ -1871,6 +1871,8 @@ Abc_Ntk_t * Abc_NtkDarToCnf( Abc_Ntk_t * pNtk, char * pFileName, int fFastAlgo, 
     // derive CNF
     if ( fFastAlgo )
         pCnf = Cnf_DeriveFast( pMan, 0 );
+    else if ( fSimpleAlgo )
+        pCnf = Cnf_DeriveSimple( pMan, 0 );
     else
         pCnf = Cnf_Derive( pMan, 0 );
 

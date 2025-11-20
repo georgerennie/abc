@@ -2815,18 +2815,20 @@ int IoCommandWriteCnf( Abc_Frame_t * pAbc, int argc, char **argv )
     int c;
     int fNewAlgo;
     int fFastAlgo;
+    int fSimpleAlgo;
     int fAllPrimes;
     int fChangePol;
     int fVerbose;
-    extern Abc_Ntk_t * Abc_NtkDarToCnf( Abc_Ntk_t * pNtk, char * pFileName, int fFastAlgo, int fChangePol, int fVerbose );
+    extern Abc_Ntk_t * Abc_NtkDarToCnf( Abc_Ntk_t * pNtk, char * pFileName, int fFastAlgo, int fSimpleAlgo, int fChangePol, int fVerbose );
 
     fNewAlgo = 1;
     fFastAlgo = 0;
+    fSimpleAlgo = 0;
     fAllPrimes = 0;
     fChangePol = 1;
     fVerbose = 0;
     Extra_UtilGetoptReset();
-    while ( ( c = Extra_UtilGetopt( argc, argv, "nfpcvh" ) ) != EOF )
+    while ( ( c = Extra_UtilGetopt( argc, argv, "nfspcvh" ) ) != EOF )
     {
         switch ( c )
         {
@@ -2835,6 +2837,9 @@ int IoCommandWriteCnf( Abc_Frame_t * pAbc, int argc, char **argv )
                 break;
             case 'f':
                 fFastAlgo ^= 1;
+                break;
+            case 's':
+                fSimpleAlgo ^= 1;
                 break;
             case 'p':
                 fAllPrimes ^= 1;
@@ -2868,9 +2873,11 @@ int IoCommandWriteCnf( Abc_Frame_t * pAbc, int argc, char **argv )
     }
     // call the corresponding file writer
     if ( fFastAlgo )
-        Abc_NtkDarToCnf( pAbc->pNtkCur, pFileName, 1, fChangePol, fVerbose );
+        Abc_NtkDarToCnf( pAbc->pNtkCur, pFileName, 1, 0, fChangePol, fVerbose );
+    else if ( fSimpleAlgo )
+        Abc_NtkDarToCnf( pAbc->pNtkCur, pFileName, 0, 1, fChangePol, fVerbose );
     else if ( fNewAlgo )
-        Abc_NtkDarToCnf( pAbc->pNtkCur, pFileName, 0, fChangePol, fVerbose );
+        Abc_NtkDarToCnf( pAbc->pNtkCur, pFileName, 0, 0, fChangePol, fVerbose );
     else if ( fAllPrimes )
         Io_WriteCnf( pAbc->pNtkCur, pFileName, 1 );
     else
@@ -2882,6 +2889,7 @@ usage:
     fprintf( pAbc->Err, "\t         generates CNF for the miter (see also \"&write_cnf\")\n" );
     fprintf( pAbc->Err, "\t-n     : toggle using new algorithm [default = %s]\n", fNewAlgo? "yes" : "no" );
     fprintf( pAbc->Err, "\t-f     : toggle using fast algorithm [default = %s]\n", fFastAlgo? "yes" : "no" );
+    fprintf( pAbc->Err, "\t-s     : toggle using simple algorithm [default = %s]\n", fSimpleAlgo? "yes" : "no" );
     fprintf( pAbc->Err, "\t-p     : toggle using all primes to enhance implicativity [default = %s]\n", fAllPrimes? "yes" : "no" );
     fprintf( pAbc->Err, "\t-c     : toggle adjasting polarity of internal variables [default = %s]\n", fChangePol? "yes" : "no" );
     fprintf( pAbc->Err, "\t-v     : toggle printing verbose information [default = %s]\n", fVerbose? "yes" : "no" );
